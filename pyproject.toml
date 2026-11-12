@@ -10,6 +10,7 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["modal", "pytest", "matplotlib"]
 gpu = ["nvidia-ml-py"]
+api = ["httpx", "datasets"]  # Phase 2: API models, run locally
 
 [build-system]
 requires = ["setuptools>=68"]
