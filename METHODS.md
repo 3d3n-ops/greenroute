@@ -56,6 +56,18 @@ An offline batch run ends with a drain-out tail: the last few long answers keep 
 - Numbers for closed models' energy are **estimated**, always reported as a range, and only from an estimator whose error has been published against measured open models.
 - The two are never shown in the same column or combined into one ranking.
 
+## Closed and API-only models
+
+Phase 2 (`experiments/phase2.py`, `greenroute/api_bench.py`) runs the same tasks, prompts and scoring as Phase 1 against models we cannot run ourselves: OpenAI, Anthropic, Google Gemini, and open-weight models on shared endpoints (Modal's, or any OpenAI-compatible server).
+
+- **Measured, per request:** correctness by the same automatic check; input, cached-input and output tokens; first-token and end-to-end latency; finish reason; cost from a dated price table.
+- **Reasoning tokens:** recorded when the API reports them: OpenAI's `completion_tokens_details.reasoning_tokens`, Anthropic's `output_tokens_details.thinking_tokens`, Gemini's `thoughtsTokenCount`. When it doesn't, the field is left empty ("unknown"), not set to zero or guessed from text length. Output tokens always include reasoning, as in Phase 1.
+- **Settings:** each model runs at the reasoning settings its API offers (effort levels, thinking on or off). Settings are not equivalent across providers, so each is labelled with its exact request fields. Output budgets match Phase 1 (task budget fast, 15,000 tokens thinking). Sampling is greedy where the API accepts it, otherwise the provider's default, as recorded.
+- **Tokens are not directly comparable across providers:** each model counts with its own tokenizer, so tokens per solved task compares settings within one model better than models with each other.
+- **Energy is not measured.** It is only estimated, later, from an estimator checked against our measured open models, and always as a range. Estimated numbers never appear in the same column or ranking as measured ones. Result files carry `"energy": null`.
+- **Latency includes the network and the provider's queue,** so it describes the service at the time of the run, not the model.
+- **Spend:** every request reserves its worst-case cost (prompt plus the full output budget) before it is sent; a run stops before it can exceed its cap. A request whose usage was not reported is charged its worst case.
+
 ## Routing experiments
 
 - Router thresholds and any trained router are fit on GSM8K train problems; test problems are used once, for the reported number.
