@@ -28,12 +28,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from typing import Callable, Iterable, Iterator, Protocol
 
-from greenroute.tasks import TASKS, split_thinking
-
-# Phase 1's thinking-mode output budget (greenroute.table.THINK_MAX_TOKENS), kept equal so
-# truncation means the same thing in both phases. Not imported, to keep this module free
-# of the vLLM-side code.
-THINK_MAX_TOKENS = 15000
+from greenroute.tasks import THINK_MAX_TOKENS, TASKS, split_thinking, think_budget  # noqa: F401
 ANTHROPIC_VERSION = "2026-10-21"
 RETRY_STATUSES = {408, 409, 429, 500, 502, 503, 504, 529}
 
@@ -241,7 +236,7 @@ class Request:
 def max_tokens_for(task_name: str, setting: Setting, override: int | None = None) -> int:
     if override:
         return override
-    return THINK_MAX_TOKENS if setting.thinking else TASKS[task_name].max_tokens
+    return think_budget(TASKS[task_name]) if setting.thinking else TASKS[task_name].max_tokens
 
 
 def build_request(target: Target, messages: list[dict], max_tokens: int, dry_run: bool = False,

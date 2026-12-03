@@ -1,0 +1,17 @@
+label,provider,model,setting,thinking,task,n,n_planned,accuracy,n_truncated,n_no_answer,n_errors,mean_output_tokens,mean_reasoning_tokens,n_reasoning_tokens_reported,tokens_per_solved_task,prompt_tokens,cached_prompt_tokens,cost_usd,cost_per_solved_task_usd,n_cost_upper_bound,p50_ttft_s,p50_latency_s,stopped_by_spend_cap,fatal_error
+openai-gpt-5.6-sol_low_humaneval-test,openai,gpt-5.6-sol,low,True,humaneval/test,164,164,0.9817073170731707,0,0,0,154.53658536585365,57.390243902439025,164,157.416149068323,27792,0,0.618048,0.0038388074534161493,0,1.112650281002061,1.8639778934993956,False,
+openai-gpt-5.6-sol_high_humaneval-test,openai,gpt-5.6-sol,high,True,humaneval/test,164,164,0.9878048780487805,0,0,0,210.5060975609756,113.1951219512195,164,213.10493827160494,27792,0,0.801628,0.004948320987654321,0,1.4517873785007396,2.002592717499283,False,
+openai-gpt-5.6-terra_low_humaneval-test,openai,gpt-5.6-terra,low,True,humaneval/test,15,164,0.9333333333333333,0,0,0,120.6,0.0,15,129.21428571428572,2124,0,0.025956,0.001854,0,0.7986417970023467,1.6894039600010728,False,"gave up after 7 attempts; last: 429 {
+    ""error"": {
+        ""message"": ""You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."",
+        ""type"": ""insufficient_quota"",
+        ""param"": null,
+        ""code"": ""credit_balance_exhausted""
+    }
+}
+"
+anthropic-claude-opus-5-5_low_humaneval-test,anthropic,claude-opus-5-5,low,True,humaneval/test,164,164,1.0,0,0,0,269.7439024390244,0.5975609756097561,164,269.7439024390244,38071,0,1.037044,0.006323439024390244,0,0.5960568660011631,2.2873520929988445,False,
+anthropic-claude-opus-5-5_high_humaneval-test,anthropic,claude-opus-5-5,high,True,humaneval/test,164,164,1.0,0,0,0,312.0731707317073,36.00609756097561,164,312.0731707317073,38071,0,1.175884,0.007170024390243902,0,0.6086840299976757,2.5062997180029924,False,
+anthropic-claude-sonnet-5-5_low_humaneval-test,anthropic,claude-sonnet-5-5,low,True,humaneval/test,164,164,1.0,0,0,0,223.4329268292683,0.0,164,223.4329268292683,38071,0,0.442572,0.002698609756097561,0,0.5941021135004121,1.8298614065006404,False,
+anthropic-claude-sonnet-5-5_high_humaneval-test,anthropic,claude-sonnet-5-5,high,True,humaneval/test,164,164,1.0,0,0,0,256.1585365853659,3.8597560975609757,164,256.1585365853659,38071,0,0.496242,0.0030258658536585366,0,0.5814672329997848,1.8729679325024335,False,
+anthropic-claude-haiku-5-5_low_humaneval-test,anthropic,claude-haiku-5-5,low,True,humaneval/test,163,164,0.9938650306748467,0,0,0,345.2269938650307,51.69938650306749,163,347.358024691358,37898,0,0.0319258,0.00019707283950617282,0,0.5275238190006348,1.4760676979967684,False,"HTTP 400: {""type"":""error"",""error"":{""type"":""invalid_request_error"",""message"":""Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.""},""request_id"":""req_011CgySZpoTuYLKGRtZyPhEy""}"

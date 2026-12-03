@@ -6,7 +6,19 @@ This is a living document. Critique is welcome — open an issue. [`ROADMAP.md`]
 
 **J/task@Q** — energy to complete one task at a fixed quality floor, with every retry, sample and escalation charged to the task.
 
-- A task counts as complete only if it passes the task's automatic check: the exact numeric answer for GSM8K, all unit tests for HumanEval.
+- A task counts as complete only if it passes the task's automatic check: the exact numeric answer for GSM8K, all unit tests for HumanEval, the exact whole number for AIME, and a mathematically equivalent answer for MATH-500.
+
+### Harder maths tasks
+
+GSM8K and HumanEval are near their ceiling for strong models (closed models score 98–100%), so the suite adds two harder maths tasks:
+
+- **AIME** (`aime`): the 2024 and 2025 contests, 60 problems; split `test` is both years, `2024` and `2025` one each. Answers are whole numbers from 0 to 999, scored by exact match.
+- **MATH-500** (`math500`): 500 competition problems across five difficulty levels. Answers are LaTeX expressions, scored for mathematical equivalence with [math-verify](https://github.com/huggingface/Math-Verify) 0.8.0, so `\frac12` and `0.5` both match. Each record keeps the problem's level and subject.
+- **Prompt:** the problem, then "Please reason step by step, and put your final answer within \boxed{}." The last boxed answer is scored; with no box, the last number (AIME) or expression (MATH-500) in the answer.
+- **Budgets:** 4,096 output tokens in fast mode and 30,000 in thinking mode, against 15,000 for GSM8K and HumanEval, because reasoning on these problems runs long. Truncated answers are counted and reported, as for every task.
+- **Datasets** are pinned to a revision: `HuggingFaceH4/aime_2024`, `MathArena/aime_2025` and `HuggingFaceH4/MATH-500`. The scorer accepts all 560 reference answers.
+- **Noise:** one AIME problem is 1.7 points, so AIME results need repeats and error bars more than the larger sets do.
+- These are a new version of the task suite; earlier GSM8K and HumanEval results are unchanged and stay valid.
 - The quality floor is set relative to the best single configuration in the comparison: a policy passes if its accuracy is not more than 1 percentage point below it, tested with a paired bootstrap over the same problems.
 - If a request escalates from one model to another, both passes are charged to the task. So are confidence checks and extra samples.
 
@@ -62,7 +74,7 @@ Phase 2 (`experiments/phase2.py`, `greenroute/api_bench.py`) runs the same tasks
 
 - **Measured, per request:** correctness by the same automatic check; input, cached-input and output tokens; first-token and end-to-end latency; finish reason; cost from a dated price table.
 - **Reasoning tokens:** recorded when the API reports them: OpenAI's `completion_tokens_details.reasoning_tokens`, Anthropic's `output_tokens_details.thinking_tokens`, Gemini's `thoughtsTokenCount`. When it doesn't, the field is left empty ("unknown"), not set to zero or guessed from text length. Output tokens always include reasoning, as in Phase 1.
-- **Settings:** each model runs at the reasoning settings its API offers (effort levels, thinking on or off). Settings are not equivalent across providers, so each is labelled with its exact request fields. Output budgets match Phase 1 (task budget fast, 15,000 tokens thinking). Sampling is greedy where the API accepts it, otherwise the provider's default, as recorded.
+- **Settings:** each model runs at the reasoning settings its API offers (effort levels, thinking on or off). Settings are not equivalent across providers, so each is labelled with its exact request fields. Output budgets match Phase 1 (task budget fast; 15,000 tokens thinking, 30,000 for AIME and MATH-500). Sampling is greedy where the API accepts it, otherwise the provider's default, as recorded.
 - **Tokens are not directly comparable across providers:** each model counts with its own tokenizer, so tokens per solved task compares settings within one model better than models with each other.
 - **Energy is not measured.** It is only estimated, later, from an estimator checked against our measured open models, and always as a range. Estimated numbers never appear in the same column or ranking as measured ones. Result files carry `"energy": null`.
 - **Latency includes the network and the provider's queue,** so it describes the service at the time of the run, not the model.

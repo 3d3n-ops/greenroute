@@ -12,9 +12,11 @@ from __future__ import annotations
 import math
 import statistics
 
+from greenroute.tasks import THINK_MAX_TOKENS  # noqa: F401  (re-exported for serve_bench)
+
 THINK_MAX_MODEL_LEN = 16384
-THINK_MAX_TOKENS = 15000
 FAST_MAX_MODEL_LEN = 4096
+PROMPT_ROOM = 1024  # context kept for the prompt when a task's output budget sets the context length
 TAIL_TOKENS = 16  # the end of the answer, where the final answer line or code lives
 
 
@@ -71,13 +73,47 @@ def confidence(token_ids: list[int], logprobs, n_reasoning: int) -> dict:
         if lp is not None and math.isfinite(lp):
             lps.append(lp)
     ans = lps[n_reasoning:]
+    out = reasoning_confidence(lps[:n_reasoning])
     if not ans:
-        return {}
+        return out
     tail = ans[-TAIL_TOKENS:]
-    return {
+    out.update({
         "mean_lp": round(statistics.fmean(ans), 5),
         "min_lp": round(min(ans), 5),
         "tail_mean_lp": round(statistics.fmean(tail), 5),
+    })
+    return out
+
+
+REASONING_WINDOW = 256  # tokens per window for the least-sure stretch of reasoning
+REASONING_TAIL = 512  # the end of the reasoning, where the model settles on an answer
+
+
+def reasoning_confidence(lps: list[float]) -> dict:
+    """Summaries of the log-probabilities over the reasoning, for routing on hard tasks.
+
+    In the spirit of DeepConf (Fu et al., 2025): a low stretch anywhere in the reasoning, or
+    an unsure ending, tends to mean a wrong answer. With logprobs=1 only the chosen token's
+    log-probability is known, so these use that rather than DeepConf's top-k token confidence.
+
+    r_mean_lp: average over reasoning tokens.
+    r_min_window_lp: the lowest average over any REASONING_WINDOW consecutive tokens.
+    r_tail_lp: average over the last REASONING_TAIL reasoning tokens.
+    r_low_share: share of reasoning tokens the model gave less than even odds.
+    """
+    if not lps:
+        return {}
+    w = min(REASONING_WINDOW, len(lps))
+    run = sum(lps[:w])
+    lowest = run
+    for i in range(w, len(lps)):
+        run += lps[i] - lps[i - w]
+        lowest = min(lowest, run)
+    return {
+        "r_mean_lp": round(statistics.fmean(lps), 5),
+        "r_min_window_lp": round(lowest / w, 5),
+        "r_tail_lp": round(statistics.fmean(lps[-REASONING_TAIL:]), 5),
+        "r_low_share": round(sum(lp < -0.6931 for lp in lps) / len(lps), 5),
     }
 
 
@@ -120,7 +156,7 @@ def run_table(
     from greenroute.modes import PRIMARY_SEED_BASE, chat_template_kwargs, is_harmony, primary_sampling
     from greenroute.report import summarize
     from greenroute.steady import downsample, run_engine, steady_window
-    from greenroute.tasks import TASKS, load_problems, split_thinking
+    from greenroute.tasks import TASKS, load_problems, split_thinking, think_budget
 
     harmony = is_harmony(model)
     if harmony:
@@ -130,8 +166,9 @@ def run_table(
     problems = unique * copies  # copy 0 of every problem, then copy 1, ...: copies mix in the batch
     messages = [task.build_messages(p) for p in problems]
     if max_tokens is None:
-        max_tokens = THINK_MAX_TOKENS if thinking else task.max_tokens
-    max_model_len = THINK_MAX_MODEL_LEN if thinking else FAST_MAX_MODEL_LEN
+        max_tokens = think_budget(task) if thinking else task.max_tokens
+    # Unchanged for budgets that fit (GSM8K, HumanEval); larger for long-reasoning tasks.
+    max_model_len = max(THINK_MAX_MODEL_LEN if thinking else FAST_MAX_MODEL_LEN, max_tokens + PROMPT_ROOM)
 
     meter = EnergyMeter()
     # tensor_parallel_size > 1 splits the model over that many GPUs; the meter sums all of them.

@@ -154,5 +154,5 @@ An OpenAI-compatible endpoint serving two or three open models on our own GPUs, 
 
 - **Credibility:** measured and estimated numbers stay apart; every number has a committed command and raw log; no funding that could look like influence.
 - **Noise:** identical runs differ by up to about 18% in energy per task, so every comparison needs repeats and stated error bars.
-- **Saturation of easy tasks:** GSM8K is near its ceiling for 8B models and may be in training data. A harder task is added if routing differences vanish.
+- **Saturation of easy tasks:** GSM8K is near its ceiling for 8B models and may be in training data, and closed models score 98–100% on GSM8K and HumanEval. AIME (2024–2025) and MATH-500 are now in the suite ([`METHODS.md`](METHODS.md#harder-maths-tasks)) but not yet run; a harder code task (LiveCodeBench) is the next candidate.
 - **Rebound:** cheaper AI tends to mean more AI. The benchmark cannot prevent that and the write-up will say so.

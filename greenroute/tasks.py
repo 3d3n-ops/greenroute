@@ -1,6 +1,6 @@
 """The benchmark's tasks: where problems come from, how they are asked, and how answers are checked.
 
-Every task has an automatic check (exact answer or unit tests); no LLM judges.
+Every task has an automatic check (exact answer, mathematical equivalence or unit tests); no LLM judges.
 """
 
 from __future__ import annotations
@@ -8,7 +8,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from greenroute import gsm8k, humaneval
+from greenroute import gsm8k, humaneval, math_tasks
+
+# Default output budget in thinking mode, shared by Phase 1 (table.py) and Phase 2 (api_bench.py)
+# so truncation means the same thing in both. A task may set a larger one.
+THINK_MAX_TOKENS = 15000
 
 
 def split_thinking(text: str) -> tuple[str, str | None]:
@@ -54,6 +58,14 @@ class Task:
     max_tokens: int  # answer budget with thinking off; thinking runs get a larger one
     # Scores a batch of (answer text or None, problem). Batched because code tasks run tests in parallel.
     score_batch: Callable[[list[str | None], list[dict]], list[dict]]
+    # Thinking-mode output budget; None means THINK_MAX_TOKENS.
+    think_max_tokens: int | None = None
+    # Builds the problem list for a split instead of loading `dataset` directly.
+    loader: Callable[[str], list[dict]] | None = None
+
+
+def think_budget(task: Task) -> int:
+    return task.think_max_tokens or THINK_MAX_TOKENS
 
 
 def _gsm8k_score(answers: list[str | None], problems: list[dict]) -> list[dict]:
@@ -91,6 +103,27 @@ TASKS: dict[str, Task] = {
         max_tokens=2048,
         score_batch=_humaneval_score,
     ),
+    # Competition maths. Reasoning runs long on these, so thinking gets 30,000 tokens, not 15,000.
+    "aime": Task(
+        name="aime",
+        dataset=(math_tasks.AIME_DATASETS["2024"][0], None),
+        splits=("test", "2024", "2025"),  # test: both years, 60 problems
+        build_messages=lambda p: math_tasks.build_messages(p["problem"]),
+        max_tokens=4096,
+        score_batch=math_tasks.aime_score,
+        think_max_tokens=30000,
+        loader=math_tasks.load_aime,
+    ),
+    "math500": Task(
+        name="math500",
+        dataset=(math_tasks.MATH500_DATASET[0], None),
+        splits=("test",),
+        build_messages=lambda p: math_tasks.build_messages(p["problem"]),
+        max_tokens=4096,
+        score_batch=math_tasks.math500_score,
+        think_max_tokens=30000,
+        loader=math_tasks.load_math500,
+    ),
 }
 
 
@@ -99,6 +132,10 @@ def load_problems(task: Task, split: str, n: int | None = None, offset: int = 0)
 
     if split not in task.splits:
         raise ValueError(f"{task.name} has no {split!r} split (has {task.splits})")
+    if task.loader:
+        rows = task.loader(split)
+        end = len(rows) if n is None else min(len(rows), offset + n)
+        return rows[offset:end]
     path, config = task.dataset
     ds = load_dataset(path, config, split=split) if config else load_dataset(path, split=split)
     end = len(ds) if n is None else min(len(ds), offset + n)

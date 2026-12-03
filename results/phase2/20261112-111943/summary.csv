@@ -1,0 +1,13 @@
+label,provider,model,setting,thinking,task,n,n_planned,accuracy,n_truncated,n_no_answer,n_errors,mean_output_tokens,mean_reasoning_tokens,n_reasoning_tokens_reported,tokens_per_solved_task,prompt_tokens,cached_prompt_tokens,cost_usd,cost_per_solved_task_usd,n_cost_upper_bound,p50_ttft_s,p50_latency_s,stopped_by_spend_cap,fatal_error
+openai-gpt-5.6-sol_low_gsm8k-test,openai,gpt-5.6-sol,low,True,gsm8k/test,5,5,1.0,0,0,0,105.0,10.2,5,105.0,439,0,0.012256,0.0024511999999999997,0,1.7415140829980373,2.481948236003518,False,
+openai-gpt-5.6-sol_high_gsm8k-test,openai,gpt-5.6-sol,high,True,gsm8k/test,5,5,1.0,0,0,0,129.2,36.8,5,129.2,439,0,0.014676,0.0029352,0,1.0781976819998818,1.6617623979982454,False,
+openai-gpt-5.6-terra_low_gsm8k-test,openai,gpt-5.6-terra,low,True,gsm8k/test,5,5,1.0,0,0,0,113.4,28.2,5,113.4,439,0,0.007682,0.0015363999999999998,0,1.1615066779922927,1.8973512380034663,False,
+openai-gpt-5.6-terra_high_gsm8k-test,openai,gpt-5.6-terra,high,True,gsm8k/test,5,5,1.0,0,0,0,128.2,37.8,5,128.2,439,0,0.008570000000000001,0.0017140000000000002,0,1.244869572998141,2.132815553995897,False,
+openai-gpt-5.6-luna_low_gsm8k-test,openai,gpt-5.6-luna,low,True,gsm8k/test,5,5,1.0,0,0,0,133.4,37.4,5,133.4,439,0,0.0008882,0.00017764000000000001,0,1.1110309860087,1.8551696719950996,False,
+openai-gpt-5.6-luna_high_gsm8k-test,openai,gpt-5.6-luna,high,True,gsm8k/test,5,5,1.0,0,0,0,151.6,52.2,5,151.6,439,0,0.0009973999999999998,0.00019947999999999998,0,1.116411438997602,2.4587524620001204,False,
+anthropic-claude-opus-5-5_low_gsm8k-test,anthropic,claude-opus-5-5,low,True,gsm8k/test,5,5,1.0,0,0,0,105.2,0.0,5,105.2,615,0,0.01298,0.0025960000000000002,0,0.8608383919927292,1.646900124993408,False,
+anthropic-claude-opus-5-5_high_gsm8k-test,anthropic,claude-opus-5-5,high,True,gsm8k/test,5,5,1.0,0,0,0,176.0,21.6,5,176.0,615,0,0.02006,0.004012,0,0.4498972860019421,1.717650370002957,False,
+anthropic-claude-sonnet-5-5_low_gsm8k-test,anthropic,claude-sonnet-5-5,low,True,gsm8k/test,5,5,1.0,0,0,0,105.8,0.0,5,105.8,615,0,0.00652,0.001304,0,0.687847305991454,1.4136600670026382,False,
+anthropic-claude-sonnet-5-5_high_gsm8k-test,anthropic,claude-sonnet-5-5,high,True,gsm8k/test,5,5,1.0,0,0,0,106.0,0.0,5,106.0,615,0,0.006529999999999999,0.0013059999999999999,0,0.7850941939977929,1.472736199008068,False,
+anthropic-claude-haiku-5-5_low_gsm8k-test,anthropic,claude-haiku-5-5,low,True,gsm8k/test,5,5,1.0,0,0,0,119.6,0.0,5,119.6,615,0,0.00036050000000000003,7.21e-05,0,0.37227687500126194,0.8663958480028668,False,
+anthropic-claude-haiku-5-5_high_gsm8k-test,anthropic,claude-haiku-5-5,high,True,gsm8k/test,5,5,1.0,0,0,0,160.6,37.8,5,160.6,615,0,0.000463,9.26e-05,0,0.37457192699366715,0.8780415249930229,False,

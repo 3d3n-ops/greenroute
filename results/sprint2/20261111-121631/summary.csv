@@ -1,0 +1,1 @@
+model,label,rate,n,accuracy,j_per_task_total,j_per_task_active,j_per_solved_task_total,ttft_p50,ttft_p99,tpot_p50,tpot_p99,e2e_p50,e2e_p99,achieved_rps,running_mean,waiting_mean,kv_mean,power_w_mean,sm_clock_mhz_mean,util_pct_mean,temp_c_max,n_errors

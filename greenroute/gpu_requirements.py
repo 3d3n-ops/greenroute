@@ -11,4 +11,6 @@ GPU_REQUIREMENTS = [
     "huggingface-hub<1.0",
     "datasets>=3,<4.2",
     "nvidia-ml-py",
+    # MATH-500 scoring: checks answers for mathematical equivalence.
+    "math-verify[antlr4_13_2]==0.8.0",
 ]

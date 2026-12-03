@@ -1,0 +1,12 @@
+label,provider,model,setting,thinking,task,n,n_planned,accuracy,n_truncated,n_no_answer,n_errors,mean_output_tokens,mean_reasoning_tokens,n_reasoning_tokens_reported,tokens_per_solved_task,prompt_tokens,cached_prompt_tokens,cost_usd,cost_per_solved_task_usd,n_cost_upper_bound,p50_ttft_s,p50_latency_s,stopped_by_spend_cap,fatal_error
+openai-gpt-5.6-sol_low_gsm8k-test,openai,gpt-5.6-sol,low,True,gsm8k/test,1319,1319,0.9772554965883244,0,0,0,128.73161485974222,32.36846095526914,1319,131.7276958882855,119317,0,3.8732080000000053,0.0030048161365399577,0,1.191741376009304,1.8369167000055313,False,
+openai-gpt-5.6-sol_high_gsm8k-test,openai,gpt-5.6-sol,high,True,gsm8k/test,690,1319,0.9797101449275363,0,0,0,138.4231884057971,46.32753623188406,690,141.28994082840237,61701,0,2.1570439999999986,0.003190893491124258,0,1.2539549715002067,1.8700445834983839,False,"gave up after 7 attempts; last: 429 {
+    ""error"": {
+        ""message"": ""You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."",
+        ""type"": ""insufficient_quota"",
+        ""param"": null,
+        ""code"": ""credit_balance_exhausted""
+    }
+}
+"
+anthropic-claude-opus-5-5_low_gsm8k-test,anthropic,claude-opus-5-5,low,True,gsm8k/test,695,1319,0.9870503597122302,0,0,0,159.39424460431655,18.39136690647482,695,161.48542274052477,87055,0,2.5637999999999987,0.003737317784256558,0,0.4968647399946349,1.6845040719927056,False,"HTTP 400: {""type"":""error"",""error"":{""type"":""invalid_request_error"",""message"":""Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.""},""request_id"":""req_011CgySZoY4ieNoa9B5u9D1W""}"

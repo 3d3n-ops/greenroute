@@ -68,7 +68,22 @@ def test_confidence_skips_reasoning_and_summarizes_answer():
     assert c["min_lp"] == -0.3
     assert abs(c["mean_lp"] - (-0.2)) < 1e-9
     assert confidence(ids, None, 0) == {}
-    assert confidence(ids, lps, n_reasoning=4) == {}
+    only_reasoning = confidence(ids, lps, n_reasoning=4)  # cut off before any answer
+    assert "mean_lp" not in only_reasoning and only_reasoning["r_mean_lp"] == -1.4
+    assert c["r_mean_lp"] == -5.0 and c["r_low_share"] == 1.0
+
+
+def test_reasoning_confidence_finds_least_sure_stretch():
+    from greenroute.table import reasoning_confidence
+
+    lps = [-0.01] * 1000
+    lps[100:356] = [-2.0] * 256  # one unsure stretch, exactly one window long
+    r = reasoning_confidence(lps)
+    assert r["r_min_window_lp"] == -2.0
+    assert r["r_tail_lp"] == -0.01
+    assert abs(r["r_low_share"] - 0.256) < 1e-9
+    assert reasoning_confidence([]) == {}
+    assert reasoning_confidence([-1.0, -3.0])["r_min_window_lp"] == -2.0  # shorter than a window
 
 
 def test_split_thinking_harmony():

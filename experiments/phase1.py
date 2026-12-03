@@ -9,6 +9,8 @@
     modal run experiments/phase1.py --suites samples    # GSM8K fast + 4 samples, samples measured at steady state
     modal run experiments/phase1.py --suites gptoss_pilot            # gpt-oss-20b, small slices, every effort
     modal run experiments/phase1.py --suites gptoss,gptoss_saturate  # gpt-oss 20b/120b x low/medium/high
+    modal run experiments/phase1.py --suites hard_pilot             # MATH-500 + AIME, small slices
+    modal run experiments/phase1.py --suites hard,hard_aime         # MATH-500 and AIME x8, every model and mode
     GREENROUTE_GPUS_PER_RUN=2 modal run experiments/phase1.py --suites gptoss_120b   # 120b on 2 GPUs
 
 Each configuration runs offline at high concurrency (the saturated reference load)
@@ -72,8 +74,20 @@ SUITES = {
     "gptoss": [(m, "gsm8k", "test", None, effort, 0) for m in GPTOSS for effort in EFFORTS],
     "gptoss_saturate": [(m, "humaneval", "test", None, effort, 0) for m in GPTOSS for effort in EFFORTS],
     "gptoss_120b": [("openai/gpt-oss-120b", "gsm8k", "test", None, effort, 0) for effort in EFFORTS],
+    # Harder tasks, where accuracy should spread out: MATH-500 (levels 1-5) and AIME 2024+2025.
+    "hard_pilot": [
+        (m, task, "test", n, mode, 0)
+        for m, mode in (("Qwen/Qwen3-8B", False), ("Qwen/Qwen3-8B", True),
+                        ("openai/gpt-oss-20b", "low"), ("openai/gpt-oss-20b", "high"))
+        for task, n in (("math500", 64), ("aime", 10))
+    ],
+    "hard": [(m, "math500", "test", None, mode, 0) for m, mode in
+             [(q, t) for q in QWEN for t in (False, True)] + [(g, e) for g in GPTOSS for e in EFFORTS]],
+    # AIME has 60 problems; 8 copies (480 requests) fill the GPU and, for sampled models, give 8 tries each.
+    "hard_aime": [(m, "aime", "test", None, mode, 0) for m, mode in
+                  [(q, t) for q in QWEN for t in (False, True)] + [(g, e) for g in GPTOSS for e in EFFORTS]],
 }
-COPIES = {"saturate": 8, "gptoss_saturate": 8}  # problem-set copies per suite; 1 elsewhere
+COPIES = {"saturate": 8, "gptoss_saturate": 8, "hard_aime": 8}  # problem-set copies per suite; 1 elsewhere
 
 hf_cache = modal.Volume.from_name("greenroute-hf-cache", create_if_missing=True)
 app = modal.App("greenroute-phase1")
@@ -87,7 +101,7 @@ def label(model: str, task: str, split: str, mode: bool | str, copies: int = 1) 
     gpu=GPU if GPUS_PER_RUN == 1 else f"{GPU}:{GPUS_PER_RUN}",
     image=gpu_image(),
     volumes={"/root/.cache/huggingface": hf_cache},
-    timeout=7200,
+    timeout=6 * 3600,  # long-reasoning tasks (AIME at high effort) can run for hours
     cpu=8.0,  # HumanEval tests run in parallel subprocesses after the measured span
     max_containers=int(os.environ.get("GREENROUTE_MAX_GPUS", "4")),
 )
