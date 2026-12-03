@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Key, Plus, Copy, Check, Trash2 } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Key, Plus, Copy, Check, Trash2, Loader2 } from "lucide-react";
+import { listKeys, createKey, revokeKey } from "@/app/actions/keys";
 
 interface ApiKeyRow {
   id: string;
@@ -11,7 +12,6 @@ interface ApiKeyRow {
   rate_limit_rpm: number;
   rate_limit_tpm: number;
   spend_limit_usd: number | null;
-  spend_used_usd: number;
   is_active: boolean;
   created_at: string;
   last_used_at: string | null;
@@ -24,6 +24,50 @@ export default function KeysPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchKeys = useCallback(async () => {
+    setFetching(true);
+    try {
+      const data = await listKeys();
+      setKeys(data);
+      setError(null);
+    } catch {
+      setError("Could not load API keys.");
+    } finally {
+      setFetching(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchKeys();
+  }, [fetchKeys]);
+
+  async function handleCreate() {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await createKey(name);
+      setNewKeyPlaintext(result.key);
+      setShowCreate(false);
+      setName("");
+      await fetchKeys();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to create key.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRevoke(keyId: string) {
+    try {
+      await revokeKey(keyId);
+      await fetchKeys();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to revoke key.");
+    }
+  }
 
   async function copyKey() {
     if (!newKeyPlaintext) return;
@@ -49,6 +93,12 @@ export default function KeysPage() {
           Create key
         </button>
       </div>
+
+      {error && (
+        <div className="border border-destructive/30 rounded-md p-3 bg-destructive/5 text-sm text-destructive">
+          {error}
+        </div>
+      )}
 
       {newKeyPlaintext && (
         <div className="border border-accent rounded-md p-4 bg-accent-subtle">
@@ -99,6 +149,9 @@ export default function KeysPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., production, staging"
                 className="w-full px-3 py-1.5 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-accent"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleCreate();
+                }}
               />
             </div>
             <div className="flex items-center gap-2">
@@ -112,9 +165,11 @@ export default function KeysPage() {
                 Cancel
               </button>
               <button
+                onClick={handleCreate}
                 disabled={loading}
-                className="px-3 py-1.5 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors disabled:opacity-50"
               >
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {loading ? "Creating..." : "Create"}
               </button>
             </div>
@@ -139,7 +194,7 @@ export default function KeysPage() {
                 Rate Limit
               </th>
               <th className="px-4 py-2.5 text-xs font-medium text-muted uppercase tracking-wider">
-                Spend
+                Status
               </th>
               <th className="px-4 py-2.5 text-xs font-medium text-muted uppercase tracking-wider">
                 Last Used
@@ -148,7 +203,18 @@ export default function KeysPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {keys.length === 0 && (
+            {fetching && keys.length === 0 && (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="px-4 py-8 text-center text-sm text-muted"
+                >
+                  <Loader2 className="w-5 h-5 mx-auto mb-2 animate-spin text-muted" />
+                  Loading keys...
+                </td>
+              </tr>
+            )}
+            {!fetching && keys.length === 0 && (
               <tr>
                 <td
                   colSpan={7}
@@ -182,10 +248,21 @@ export default function KeysPage() {
                 <td className="px-4 py-2.5 font-mono text-xs">
                   {k.rate_limit_rpm} RPM
                 </td>
-                <td className="px-4 py-2.5 font-mono text-xs">
-                  {k.spend_limit_usd
-                    ? `$${k.spend_used_usd.toFixed(2)} / $${k.spend_limit_usd.toFixed(2)}`
-                    : `$${k.spend_used_usd.toFixed(2)}`}
+                <td className="px-4 py-2.5">
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-medium ${
+                      k.is_active
+                        ? "text-accent"
+                        : "text-muted"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        k.is_active ? "bg-accent" : "bg-muted"
+                      }`}
+                    />
+                    {k.is_active ? "Active" : "Revoked"}
+                  </span>
                 </td>
                 <td className="px-4 py-2.5 text-xs text-muted">
                   {k.last_used_at
@@ -193,9 +270,15 @@ export default function KeysPage() {
                     : "Never"}
                 </td>
                 <td className="px-4 py-2.5">
-                  <button className="p-1 rounded hover:bg-surface-elevated text-muted hover:text-destructive transition-colors">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {k.is_active && (
+                    <button
+                      onClick={() => handleRevoke(k.id)}
+                      className="p-1 rounded hover:bg-surface-elevated text-muted hover:text-destructive transition-colors"
+                      title="Revoke key"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
