@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: infergy
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ../apps/api
+    ports:
+      - "8000:8000"
+    environment:
+      INFERGY_DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/infergy
+      INFERGY_CORS_ORIGINS: '["http://localhost:3000"]'
+      INFERGY_DEBUG: "true"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
