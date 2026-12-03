@@ -1,8 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, Integer, Float, Boolean, DateTime, BigInteger, ForeignKey, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import String, Integer, Float, Boolean, DateTime, Uuid, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from infergy.db import Base
@@ -12,9 +11,9 @@ class UsageLog(Base):
     __tablename__ = "usage_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    api_key_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    org_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    api_key_id: Mapped[uuid.UUID] = mapped_column(Uuid(), nullable=False)
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid(), nullable=False, index=True)
+    request_id: Mapped[uuid.UUID] = mapped_column(Uuid(), nullable=False)
     model: Mapped[str] = mapped_column(String(255), nullable=False)
     requested_model: Mapped[str | None] = mapped_column(String(255))
     provider: Mapped[str] = mapped_column(String(50), nullable=False)

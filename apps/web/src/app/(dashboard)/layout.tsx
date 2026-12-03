@@ -1,6 +1,6 @@
-import { withAuth } from "@workos-inc/authkit-nextjs";
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
+import { getUser } from "@/lib/auth";
 
 export const instant = false;
 
@@ -9,7 +9,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user } = await withAuth();
+  const user = await getUser();
   if (!user) redirect("/login");
 
   return (

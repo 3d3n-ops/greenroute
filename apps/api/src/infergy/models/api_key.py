@@ -1,9 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, Integer, Float, Boolean, DateTime, ForeignKey, func
-from sqlalchemy import JSON
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import String, Integer, Float, Boolean, DateTime, Uuid, ForeignKey, JSON, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from infergy.db import Base
@@ -12,12 +10,12 @@ from infergy.db import Base
 class ApiKey(Base):
     __tablename__ = "api_keys"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
     key_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     key_prefix: Mapped[str] = mapped_column(String(16), nullable=False)
     name: Mapped[str | None] = mapped_column(String(255))
-    org_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
-    created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
+    org_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid(), ForeignKey("users.id"))
     scopes: Mapped[dict] = mapped_column(JSON, default=lambda: ["inference"])
     allowed_models: Mapped[dict] = mapped_column(JSON, default=lambda: ["*"])
     rate_limit_rpm: Mapped[int] = mapped_column(Integer, default=60)

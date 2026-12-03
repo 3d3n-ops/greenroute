@@ -1,8 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, Float, DateTime, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import String, Float, DateTime, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from infergy.db import Base
@@ -11,7 +10,7 @@ from infergy.db import Base
 class Organization(Base):
     __tablename__ = "organizations"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     workos_org_id: Mapped[str | None] = mapped_column(String(255), unique=True)
     routing_mode: Mapped[str] = mapped_column(String(50), default="balanced")

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { withAuth } from "@workos-inc/authkit-nextjs";
+import { getUser } from "@/lib/auth";
 
 export const instant = false;
 
 export default async function Home() {
-  const { user } = await withAuth();
+  const user = await getUser();
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-8">

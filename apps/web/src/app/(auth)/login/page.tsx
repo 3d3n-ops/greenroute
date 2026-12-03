@@ -1,9 +1,9 @@
-import { getSignInUrl } from "@workos-inc/authkit-nextjs";
 import { redirect } from "next/navigation";
+import { getSignInUrlSafe } from "@/lib/auth";
 
 export const instant = false;
 
 export default async function LoginPage() {
-  const signInUrl = await getSignInUrl();
+  const signInUrl = await getSignInUrlSafe();
   redirect(signInUrl);
 }
