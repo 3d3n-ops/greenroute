@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --surface: #f8faf8;
+  --surface-elevated: #f1f5f1;
+  --border: #e2e8e0;
+  --foreground: #0a0a0a;
+  --muted: #6b7280;
+  --accent: #16a34a;
+  --accent-hover: #15803d;
+  --accent-subtle: #dcfce7;
+  --accent-muted: #bbf7d0;
+  --destructive: #dc2626;
+  --warning: #eab308;
+  --radius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --surface: #141614;
+    --surface-elevated: #1c1e1c;
+    --border: #2a2d2a;
+    --foreground: #fafafa;
+    --muted: #9ca3af;
+    --accent: #22c55e;
+    --accent-hover: #16a34a;
+    --accent-subtle: #14532d;
+    --accent-muted: #166534;
+    --destructive: #ef4444;
+    --warning: #facc15;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-muted: var(--accent-muted);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+* {
+  border-color: var(--border);
+}

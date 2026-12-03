@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from infergy.config import get_settings
 from infergy.db import _engine, Base
 import infergy.models  # noqa: F401 — register all ORM models
-from infergy.routers import health, inference, keys
+from infergy.routers import health, inference, internal, keys
 
 
 @asynccontextmanager
@@ -37,3 +37,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(inference.router)
 app.include_router(keys.router)
+app.include_router(internal.router)
